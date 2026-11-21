@@ -12,6 +12,7 @@ from ..app.metrics import GameMetrics
 from ..app.workers import WorkerPool, default_worker_count
 from ..persistence.autosave import HallOfFameAutosaver, save_on_exit
 from ..persistence.brain_watcher import BrainWatcher
+from ..sim.chronicle import Chronicle
 from ..world.geometry import Geometry
 from .commands import KEY_COMMANDS, READ_ONLY_KEY_COMMANDS, adopt_species, handle_events
 from .hud import draw_hud
@@ -23,9 +24,9 @@ from .view_state import ViewState
 PYGAME_GEOMETRY = Geometry(pygame.math.Vector2, pygame.Rect, kind="pygame")
 
 
-def draw_frame(screen, font, sim, view, renderer, fps):
+def draw_frame(screen, font, sim, view, renderer, fps, chronicle=None):
     renderer.draw(screen, sim.world, view)
-    draw_hud(screen, font, sim, view, renderer.minimap_bg, fps)
+    draw_hud(screen, font, sim, view, renderer.minimap_bg, fps, chronicle)
     pygame.display.flip()
 
 
@@ -64,8 +65,9 @@ class GameApp:
         self.watcher = BrainWatcher() if read_only else None
         self.autosaver = None if read_only else HallOfFameAutosaver(
             uptime=self.metrics.uptime_seconds)
+        self.chronicle = Chronicle()
         self.sim = start_simulation(source, geometry=PYGAME_GEOMETRY,
-                                    listeners=[ExtinctionReporter()] + (
+                                    listeners=[ExtinctionReporter(), self.chronicle] + (
                                         [self.autosaver] if self.autosaver else []))
         world = self.sim.world
         self.renderer = WorldRenderer(config.WORLD_WIDTH, config.WORLD_HEIGHT, world.obstacles,
@@ -113,7 +115,7 @@ class GameApp:
                     tps_window_start, tps_window_tick = now, sim.tick
                 if view.drawing_enabled:
                     draw_frame(self.screen, self.font, sim, view, self.renderer,
-                               self.clock.get_fps())
+                               self.clock.get_fps(), self.chronicle)
                 self.clock.tick(60 if view.fps_limited else 0)
         finally:  # also on Ctrl+C or a crash, so workers are never left running
             if not self.read_only:

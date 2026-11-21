@@ -112,6 +112,22 @@ def toggle_scent(app):
     app.view.show_scent = not app.view.show_scent
 
 
+def toggle_events(app):
+    app.view.show_events = not app.view.show_events
+
+
+def jump_to_event(app, event):
+    """Select the event's creature while it lives in the world, else centre on the event."""
+    view, world = app.view, app.sim.world
+    subject = event.subject
+    if (subject is not None and subject.is_alive()
+            and any(c is subject for c in world.population(subject.species))):
+        view.selected = subject
+    elif event.pos is not None:
+        view.selected = None
+        view.center_on(*event.pos)
+
+
 def toggle_drawing(app):
     app.view.drawing_enabled = not app.view.drawing_enabled
     print(f"Drawing {'Enabled' if app.view.drawing_enabled else 'Disabled'}")
@@ -144,6 +160,7 @@ KEY_COMMANDS = {
     pygame.K_n: toggle_brain,
     pygame.K_d: toggle_drawing,
     pygame.K_t: toggle_scent,
+    pygame.K_e: toggle_events,
     pygame.K_b: toggle_background_mode,
 }
 
@@ -152,9 +169,13 @@ READ_ONLY_KEY_COMMANDS = {key: command for key, command in KEY_COMMANDS.items()
 
 
 def click(app, pos):
-    """On the minimap: pan there (and stop following). In the world: select or deselect the
-    creature under the cursor, or else drop food there."""
+    """On the event ticker: jump to that event. On the minimap: pan there (and stop following).
+    In the world: select or deselect the creature under the cursor, or else drop food there."""
     view, world = app.view, app.sim.world
+    for rect, event in view.ticker_hits:
+        if rect.collidepoint(pos):
+            jump_to_event(app, event)
+            return
     if minimap.contains(pos):
         view.minimap_dragging = True
         view.selected = None

@@ -8,6 +8,7 @@ from evolution.brain.network import NeuralNetwork
 from evolution.sim import breeding
 from evolution.sim import simulation as simulation_module
 from evolution.sim.breeding import mate_preference, mate_seeking_drive
+from evolution.sim.events import SimulationListener
 from evolution.sim.populations import founders
 from evolution.sim.records import Record
 from evolution.sim.simulation import Simulation
@@ -232,7 +233,7 @@ def test_records_fade_so_a_newer_brain_can_take_the_hall_of_fame():
 def test_new_record_notifies_listeners():
     events = []
 
-    class Spy:
+    class Spy(SimulationListener):
         def record_set(self, sim, species):
             events.append(species)
 

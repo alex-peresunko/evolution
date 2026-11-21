@@ -4,11 +4,15 @@ import pytest
 
 pytest.importorskip("pygame")
 
+import pygame  # noqa: E402
+
 from evolution import config  # noqa: E402
 from evolution.app import bootstrap  # noqa: E402
 from evolution.brain.network import NeuralNetwork  # noqa: E402
+from evolution.sim.chronicle import ChronicleEvent  # noqa: E402
 from evolution.species import HERBIVORE  # noqa: E402
 from evolution.ui import commands  # noqa: E402
+from evolution.ui.view_state import ViewState  # noqa: E402
 
 
 def _herbivore_data(generation):
@@ -42,3 +46,21 @@ def test_watch_adopts_new_brains_without_repopulating():
     commands.adopt_species(SimpleNamespace(sim=sim), {HERBIVORE: _herbivore_data(40)})
     assert [c.id for c in sim.world.herbivores] == ids
     assert sim.generation == 40
+
+
+def test_clicking_a_ticker_row_selects_the_living_subject_or_centres():
+    sim = bootstrap.start_simulation(None, world_bounds=(400, 300))
+    view = ViewState()
+    app = SimpleNamespace(sim=sim, view=view)
+    subject = sim.world.herbivores[0]
+    event = ChronicleEvent(1, "pack_kill", "x", pos=(123, 45), subject=subject)
+    view.ticker_hits = [(pygame.Rect(0, 0, 100, 20), event)]
+    commands.click(app, (5, 5))
+    assert view.selected is subject
+
+    subject.health = 0
+    commands.click(app, (5, 5))
+    assert view.selected is None
+    expected = ViewState()
+    expected.center_on(123, 45)
+    assert (view.cam_x, view.cam_y) == (expected.cam_x, expected.cam_y)

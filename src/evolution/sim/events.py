@@ -1,6 +1,10 @@
 class SimulationListener:
     """Hooks a Simulation calls at fixed points of its tick; override the ones you need."""
 
+    def creature_retired(self, sim, c, cause):
+        """A dead creature is about to enter the statistics and the Hall of Fame, so sim.stats
+        still holds the records it may break. cause is its death_cause."""
+
     def record_set(self, sim, species):
         """A retired creature just became the species' new Hall of Fame best."""
 

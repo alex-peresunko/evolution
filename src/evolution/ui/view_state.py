@@ -19,6 +19,7 @@ class ViewState:
     show_brain: bool = True
     show_genes: bool = True
     show_scent: bool = False
+    show_events: bool = True
     ticks_per_frame: float = 1
     tick_carry: float = 0.0                  # unspent fraction of a tick (speeds below 1)
     poses: dict | None = None                # {creature id: (x, y, angle)} drawn instead
@@ -30,6 +31,7 @@ class ViewState:
     zoom: float = 1.0
     screen_size: tuple = (config.SCREEN_WIDTH, config.SCREEN_HEIGHT)
     minimap_dragging: bool = False
+    ticker_hits: list = field(default_factory=list)  # [(screen rect, ChronicleEvent)], last frame
     selected: object = None                  # the creature the camera follows
     tentative_pick: object = None            # selected, if picked while its species was tied
     brain_history: deque = field(default_factory=lambda: deque(maxlen=config.BRAIN_VIEW_HISTORY))

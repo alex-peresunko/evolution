@@ -7,9 +7,10 @@ from .charts import draw_dual_chart, draw_gene_chart
 from .minimap import draw_minimap
 from .panels import draw_faded, draw_text_block
 from .text import creature_info, stats_lines
+from .ticker import draw_ticker
 
 
-def draw_hud(screen, font, sim, view, minimap_background, fps):
+def draw_hud(screen, font, sim, view, minimap_background, fps, chronicle=None):
     """Minimap, statistics, the selected creature's panels, charts and the pause banner."""
     sw, sh = screen.get_size()
     draw_minimap(screen, minimap_background, sim.world, view)
@@ -47,3 +48,5 @@ def draw_hud(screen, font, sim, view, minimap_background, fps):
     if view.paused:
         screen.blit(font.render("PAUSED", True, (255, 100, 100)),
                     (sw // 2 - 60, 20))
+    view.ticker_hits = (draw_ticker(screen, chronicle, view.hud_alpha)
+                        if chronicle is not None and view.show_events else [])

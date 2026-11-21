@@ -145,7 +145,9 @@ class Simulation:
 
     def retire(self, c):
         """Enter a dead creature into the statistics and the Hall of Fame."""
-        self.stats[c.species].note_death(c, c.death_cause(self.tick))
+        cause = c.death_cause(self.tick)
+        self._notify("creature_retired", c, cause)
+        self.stats[c.species].note_death(c, cause)
         if self.hall_of_fame[c.species].retire(c):
             self._notify("record_set", c.species)
 

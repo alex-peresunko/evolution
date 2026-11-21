@@ -359,3 +359,17 @@ COLOR_HUE_RANGE = 100        # degrees of hue shift across the color gene's rang
 NIGHT_MAX_ALPHA = 150
 SIGNAL_RENDER_THRESHOLD = 0.6
 COLOR_HIT = (255, 40, 30)
+
+# --- Event ticker (game.py, E toggles) ---
+CHRONICLE_MAX_EVENTS = 60          # newest events kept
+CHRONICLE_SCAN_INTERVAL = 100      # ticks between lineage scans
+CHRONICLE_LINEAGE_MIN_PEAK = 8     # a lineage dying out is reported if it ever had this many
+CHRONICLE_DOMINANT_SHARE = 0.5     # share of its species that makes a lineage dominant
+CHRONICLE_DOMINANT_MIN_POP = 10    # no dominance reports for smaller populations
+CHRONICLE_RECORD_COOLDOWN = 1000   # ticks between reported Hall of Fame records of a species
+CHRONICLE_GENERATION_STEP = 100
+CHRONICLE_LONGEVITY_MIN = 2000     # longevity records below this age are not reported
+TICKER_LINES = 8
+TICKER_WIDTH = 560
+TICKER_Y = 44                      # below the PAUSED banner
+TICKER_FONT_SIZE = 17
