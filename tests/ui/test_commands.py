@@ -4,11 +4,14 @@ import pytest
 
 pytest.importorskip("pygame")
 
+import pygame  # noqa: E402
+
 from evolution import config  # noqa: E402
 from evolution.app import bootstrap  # noqa: E402
 from evolution.brain.network import NeuralNetwork  # noqa: E402
 from evolution.species import HERBIVORE  # noqa: E402
 from evolution.ui import commands  # noqa: E402
+from evolution.ui.view_state import ViewState  # noqa: E402
 
 
 def _herbivore_data(generation):
@@ -42,3 +45,11 @@ def test_watch_adopts_new_brains_without_repopulating():
     commands.adopt_species(SimpleNamespace(sim=sim), {HERBIVORE: _herbivore_data(40)})
     assert [c.id for c in sim.world.herbivores] == ids
     assert sim.generation == 40
+
+
+def test_c_toggles_lineage_colouring():
+    app = SimpleNamespace(view=ViewState())
+    commands.KEY_COMMANDS[pygame.K_c](app)
+    assert app.view.color_lineages is True
+    commands.KEY_COMMANDS[pygame.K_c](app)
+    assert app.view.color_lineages is False

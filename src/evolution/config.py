@@ -359,3 +359,13 @@ COLOR_HUE_RANGE = 100        # degrees of hue shift across the color gene's rang
 NIGHT_MAX_ALPHA = 150
 SIGNAL_RENDER_THRESHOLD = 0.6
 COLOR_HIT = (255, 40, 30)
+
+# --- Lineage colours (game.py, C toggles) ---
+LINEAGE_SLOTS = 8                # largest lineages per species that get a colour
+LINEAGE_SAMPLE_INTERVAL = 50     # ticks between lineage samples
+LINEAGE_HISTORY = 400            # samples kept for the lineage chart
+LINEAGE_COLORS = ((230, 25, 75), (60, 180, 75), (255, 225, 25), (0, 130, 200),
+                  (245, 130, 48), (145, 30, 180), (70, 240, 240), (240, 50, 230))
+LINEAGE_OTHER_COLOR = (110, 110, 110)
+LINEAGE_DISC_ALPHA = 110
+assert len(LINEAGE_COLORS) == LINEAGE_SLOTS

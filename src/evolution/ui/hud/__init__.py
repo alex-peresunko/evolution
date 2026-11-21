@@ -3,13 +3,13 @@ import pygame
 from ... import config
 from ...species import CARNIVORE, HERBIVORE
 from . import brain_panel
-from .charts import draw_dual_chart, draw_gene_chart
+from .charts import draw_dual_chart, draw_gene_chart, draw_lineage_chart
 from .minimap import draw_minimap
 from .panels import draw_faded, draw_text_block
 from .text import creature_info, stats_lines
 
 
-def draw_hud(screen, font, sim, view, minimap_background, fps):
+def draw_hud(screen, font, sim, view, minimap_background, fps, lineages=None):
     """Minimap, statistics, the selected creature's panels, charts and the pause banner."""
     sw, sh = screen.get_size()
     draw_minimap(screen, minimap_background, sim.world, view)
@@ -42,8 +42,12 @@ def draw_hud(screen, font, sim, view, minimap_background, fps):
         rect = pygame.Rect(sw - chart_w - gene_w - 20,
                            sh - 10 - chart_h * 2 - spacing, gene_w,
                            chart_h * 2 + spacing)
-        draw_faded(screen, rect, view.hud_alpha, draw_gene_chart, rect, species,
-                   sim.stats[species].gene_history, scale)
+        if view.color_lineages and lineages is not None:
+            draw_faded(screen, rect, view.hud_alpha, draw_lineage_chart, rect, species,
+                       lineages, scale)
+        else:
+            draw_faded(screen, rect, view.hud_alpha, draw_gene_chart, rect, species,
+                       sim.stats[species].gene_history, scale)
     if view.paused:
         screen.blit(font.render("PAUSED", True, (255, 100, 100)),
                     (sw // 2 - 60, 20))

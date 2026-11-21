@@ -68,9 +68,10 @@ class WorldRenderer:
         screen.blit(scaled, (0, 0), (round((cam_x - rect.x) * zoom),
                                      round((cam_y - rect.y) * zoom), sw, sh))
 
-    def draw(self, screen, world, view):
+    def draw(self, screen, world, view, lineages=None):
         """Draw the camera's view at view.zoom: positions and sprite sizes are scaled, and
-        sprites are built (and cached) at their on-screen size, so zooming stays sharp."""
+        sprites are built (and cached) at their on-screen size, so zooming stays sharp.
+        lineages: a LineageTracker, for the discs of view.color_lineages."""
         self.frame += 1
         cache = self.sprites
         cam_x, cam_y = view.cam_x, view.cam_y
@@ -181,6 +182,8 @@ class WorldRenderer:
                 b = cache.bubble(sb, lvl)
                 bw = b.get_width() / 2
                 bubbles.append((b, (x - bw, y - bw)))
+        if view.color_lineages and lineages is not None:
+            self._draw_lineage_discs(screen, visible, lineages, z)
         screen.blits(sprites, doreturn=False)
         screen.blits(bubbles, doreturn=False)
         for c, x, y in signallers:
@@ -302,3 +305,12 @@ class WorldRenderer:
         for k in range(dashes):
             a0 = self.frame * 0.04 + k * 2 * math.pi / dashes
             pygame.draw.arc(screen, (255, 255, 255), rect, a0, a0 + 0.35, 2)
+
+    @staticmethod
+    def _draw_lineage_discs(screen, visible, lineages, z):
+        for c, x, y, _ in visible:
+            slot = lineages.slot(c)
+            if slot is not None:
+                pygame.gfxdraw.filled_circle(
+                    screen, int(x), int(y), max(2, int((c.size * 1.3 + 3) * z)),
+                    (*config.LINEAGE_COLORS[slot], config.LINEAGE_DISC_ALPHA))
