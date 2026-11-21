@@ -1,5 +1,11 @@
 """Building a ready-to-run Simulation, the same way for every entry script."""
-from ..config import NUM_FOOD, WORLD_HEIGHT, WORLD_WIDTH
+from ..config import (
+    CURRICULUM_ENABLED,
+    CURRICULUM_FRESH_DIFFICULTY,
+    NUM_FOOD,
+    WORLD_HEIGHT,
+    WORLD_WIDTH,
+)
 from ..persistence.brain_history import archive_after_start
 from ..persistence.brain_store import (
     SAVE_DIR,
@@ -9,6 +15,7 @@ from ..persistence.brain_store import (
     read_saved_history,
     read_saved_score,
 )
+from ..sim.curriculum import Curriculum
 from ..sim.populations import founders
 from ..sim.records import Record
 from ..sim.simulation import Simulation
@@ -85,12 +92,19 @@ def start_simulation(source, *, geometry=HEADLESS, listeners=(), world_bounds=WO
     populations, generation = start_populations(source, world_bounds, geometry=geometry)
     sim = Simulation(build_world(populations, world_bounds, geometry=geometry), generation,
                      listeners)
+    restored = 0
     if source is not None:
         for species in ALL_SPECIES:
             population = sim.world.population(species)
             # population[0] is the unmutated progenitor founders() puts first.
             if population and read_saved_score(species.brain_file, save_dir=source) is not None:
                 restore_progress(sim, species, population[0], source)
+                restored += 1
+    if CURRICULUM_ENABLED:
+        sim.curriculum = Curriculum(1.0 if restored == len(ALL_SPECIES)
+                                    else CURRICULUM_FRESH_DIFFICULTY)
+        sim.listeners.append(sim.curriculum)
+        sim.curriculum.apply(sim)
     return sim
 
 

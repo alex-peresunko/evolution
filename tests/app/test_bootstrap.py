@@ -2,6 +2,7 @@ from evolution import config
 from evolution.app import bootstrap
 from evolution.brain.network import NeuralNetwork
 from evolution.persistence.brain_store import save_brain
+from evolution.sim.curriculum import factor
 from evolution.species import ALL_SPECIES, CARNIVORE, HERBIVORE
 
 SMALL = (400, 300)
@@ -80,3 +81,17 @@ def test_adopt_into_an_empty_species_starts_founders():
     sim.world.populations[CARNIVORE] = []
     bootstrap.adopt_population(sim, CARNIVORE, _brain_data(5))
     assert len(sim.world.carnivores) == CARNIVORE.start_count
+
+
+def test_fresh_run_gets_an_easy_curriculum():
+    sim = bootstrap.start_simulation(None, world_bounds=SMALL)
+    assert sim.curriculum.difficulty == config.CURRICULUM_FRESH_DIFFICULTY
+    assert sim.curriculum in sim.listeners
+    assert sim.food_factor == factor(config.CURRICULUM_EASY_FOOD,
+                                     config.CURRICULUM_FRESH_DIFFICULTY)
+
+
+def test_curriculum_can_be_disabled(monkeypatch):
+    monkeypatch.setattr(bootstrap, "CURRICULUM_ENABLED", False)
+    sim = bootstrap.start_simulation(None, world_bounds=SMALL)
+    assert sim.curriculum is None and sim.food_factor == 1.0
