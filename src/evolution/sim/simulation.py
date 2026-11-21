@@ -193,6 +193,8 @@ class Simulation:
             self.stats[c.species].births += 1
         for species in ALL_SPECIES:
             self.world.population(species).extend(c for c in offspring if c.species is species)
+        if offspring:
+            self._notify("creatures_born", offspring)
 
     # --- operations for the app ------------------------------------------------------------------
 

@@ -14,6 +14,7 @@ KIND_COLORS = {
     "lineage_lost": (120, 220, 220),
     "lineage_dominant": (120, 220, 220),
     "generation": config.COLOR_TEXT,
+    "obituary": (200, 200, 255),
 }
 
 

@@ -1,6 +1,7 @@
 import pygame
 
 from ... import config
+from ...sim.names import creature_name
 from ...species import CARNIVORE, HERBIVORE
 from . import brain_panel
 from .charts import draw_dual_chart, draw_gene_chart
@@ -10,7 +11,7 @@ from .text import creature_info, stats_lines
 from .ticker import draw_ticker
 
 
-def draw_hud(screen, font, sim, view, minimap_background, fps, chronicle=None):
+def draw_hud(screen, font, sim, view, minimap_background, fps, chronicle=None, book=None):
     """Minimap, statistics, the selected creature's panels, charts and the pause banner."""
     sw, sh = screen.get_size()
     draw_minimap(screen, minimap_background, sim.world, view)
@@ -18,8 +19,8 @@ def draw_hud(screen, font, sim, view, minimap_background, fps, chronicle=None):
                     config.MINIMAP_Y + config.MINIMAP_HEIGHT + 15, alpha=view.hud_alpha)
     selected = view.selected
     if selected:
-        info_lines = [f"{k}: {v}" for k, v in creature_info(selected).items()]
-        draw_text_block(screen, font, info_lines, None, 16, title="Selected Creature",
+        info_lines = [f"{k}: {v}" for k, v in creature_info(selected, book).items()]
+        draw_text_block(screen, font, info_lines, None, 16, title=creature_name(selected),
                         right=sw - 10, alpha=view.hud_alpha)
         if view.show_brain and selected.brain_inputs is not None:
             draw_faded(screen, brain_panel.panel_rect(sh), view.hud_alpha,

@@ -373,3 +373,7 @@ TICKER_LINES = 8
 TICKER_WIDTH = 560
 TICKER_Y = 44                      # below the PAUSED banner
 TICKER_FONT_SIZE = 17
+
+# --- Names and biographies (game.py) ---
+BIO_NOTABLE_KILLS = 3        # a creature dying with this many kills gets an obituary
+BIO_NOTABLE_CHILDREN = 8     # ... or with this many children

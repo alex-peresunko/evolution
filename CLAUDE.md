@@ -92,10 +92,11 @@ Code loops over `ALL_SPECIES` or keys dicts by `Species` instead of branching on
 11. mark best
 12. breed
 
-The simulation does no I/O itself. It notifies `SimulationListener`s (`sim/events.py`: `creature_retired`, `record_set`, `deaths_processed`, `extinction`). The app layer subscribes:
+The simulation does no I/O itself. It notifies `SimulationListener`s (`sim/events.py`: `creature_retired`, `record_set`, `deaths_processed`, `creatures_born`, `extinction`). The app layer subscribes:
 - `persistence.autosave.HallOfFameAutosaver` writes brain files;
 - `app.console.ExtinctionReporter` prints extinctions;
-- `sim.chronicle.Chronicle` collects notable events for game.py's ticker (`ui/hud/ticker.py`).
+- `sim.chronicle.Chronicle` collects notable events for game.py's ticker (`ui/hud/ticker.py`);
+- `sim.biography.BiographyBook` counts kills and children for game.py's selected-creature panel and posts obituaries of notable creatures to the chronicle.
 
 `app/bootstrap.start_simulation(source, geometry=..., listeners=...)` is the one startup path: it loads populations, builds the world and restores saved progress.
 
@@ -133,7 +134,7 @@ World mechanics, all tuned through `config.py`:
 - **Life history:** past its `lifespan` gene, a creature loses an extra `Creature.senescence()` per tick. A pair has a litter of `stochastic_round(mean litter_size)` young. Each parent gives `PARENTAL_INVESTMENT` of its health and the litter splits the sum, so breeding creates no health and a newborn has to eat before it can breed. Food limits the populations; `REPRODUCTION_POP_CAP_FACTOR` only bounds the cost of a tick.
 - **Speciation:** only pairs within `SPECIATION_DISTANCE` (`genetics.genetic_distance`, the RMS of gene differences scaled by the species' `gene_bounds`) breed or seek each other (`genetics.compatible`). The neutral `color` gene hue-shifts the sprite (`COLOR_BUCKETS`, `COLOR_HUE_RANGE`).
 - **Seasons:** off by default (`SEASONS_ENABLED`): `world.season` then stays at 1, an endless midsummer. When on, `season(tick)` runs over `SEASON_LENGTH_TICKS` and goes into `world.season` (-1 is midwinter, 1 is midsummer). It scales the food cap (`food_cap`, `SEASON_FOOD_AMPLITUDE`) and is a brain input. A year is short enough for one creature to live through several seasons. In winter (season below 0) every creature pays `Creature.cold(season)` on top of its upkeep: up to `WINTER_COLD_COST` per tick at midwinter, of which full fat stores take away `WINTER_FAT_INSULATION`.
-- **Lineage:** a child inherits `lineage` (the founder id) from its first parent and gets `parent_ids` and `descent`. At each score sample, `Statistics.sample` records each species' mean genes in `sim.stats[species].gene_history` and its number of live lineages in `.lineages`.
+- **Lineage:** a child inherits `lineage` (the founder id) from its first parent and gets `parent_ids` and `descent`. At each score sample, `Statistics.sample` records each species' mean genes in `sim.stats[species].gene_history` and its number of live lineages in `.lineages`. Names (`sim/names.py`) are derived from the lineage and descent, without random numbers: the founder's generated name plus a Roman numeral (descent + 1).
 - **Signals and memory:** after the brain runs, the call outputs (`brain.layout.CALL_OUTPUTS`: `signal` and `call1`.., `NUM_SIGNALS` channels, negative values silent) are stored as `c.calls`, their sum as `c.signal` (what calling costs, `SIGNAL_HEALTH_COST`), and the memory outputs as `c.memory` (fed back as inputs next tick). Within `SIGNAL_RADIUS` a creature hears the loudest kin on each channel separately (`INPUTS.signal_angle` / `signal_strength`, then `call1_angle` / `call1_strength`, ...) and overhears the other species' loudest call on any channel (`overheard_angle` / `overheard_strength`), so calls can carry different meanings and can give the caller away.
 
 **Evolution is continuous.** Creatures die and are retired by `Simulation.retire`, which enters them into the statistics and the `HallOfFame` (`sim/records.py`).

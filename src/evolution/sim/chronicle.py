@@ -16,6 +16,7 @@ from ..config import (
 )
 from ..species import ALL_SPECIES
 from .events import SimulationListener
+from .names import creature_name
 
 
 @dataclass
@@ -91,17 +92,18 @@ class Chronicle(SimulationListener):
             return
         killer = max(recent, key=recent.get)
         subject = killer if killer.is_alive() else None
-        n, plural, prey = len(recent), killer.species.plural, victim.species.name
+        n, plural = len(recent), killer.species.plural
+        prey = f"{victim.species.name} {creature_name(victim)}"
         if killer.species.is_predator:
             if n >= 2:
-                self.add(sim.tick, "pack_kill", f"Pack of {n} {plural} brought down a {prey}",
+                self.add(sim.tick, "pack_kill", f"Pack of {n} {plural} brought down {prey}",
                          where, subject)
         elif n >= 2:
-            self.add(sim.tick, "mob_kill", f"Herd of {n} {plural} trampled a {prey} to death",
+            self.add(sim.tick, "mob_kill", f"Herd of {n} {plural} trampled {prey} to death",
                      where, subject)
         else:
             self.add(sim.tick, "trample_kill",
-                     f"A {killer.species.name} trampled a {prey} to death", where, subject)
+                     f"A {killer.species.name} trampled {prey} to death", where, subject)
 
     def scan_lineages(self, sim):
         for species in ALL_SPECIES:

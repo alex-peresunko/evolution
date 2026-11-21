@@ -1,5 +1,6 @@
 """The HUD's text: world statistics and the selected creature's details."""
 from ... import config
+from ...sim.names import founder_name
 from ...species import CARNIVORE, HERBIVORE
 from ...world.environment import food_cap, season_name
 
@@ -31,7 +32,7 @@ def stats_lines(sim, view, fps):
     ]
 
 
-def creature_info(c):
+def creature_info(c, book=None):
     status = "Adult" if c.is_adult else f"Juvenile ({c.age}/{config.ADULTHOOD_AGE})"
     info = {
         "ID": c.id,
@@ -50,9 +51,12 @@ def creature_info(c):
         "Memory": " ".join(f"{m:+.2f}" for m in c.memory),
         "Reproductions": c.reproductions,
         "Generation": c.generation,
-        "Lineage": f"#{c.lineage} (descent {c.descent})",
+        "Lineage": f"{founder_name(c.lineage)} #{c.lineage} (descent {c.descent})",
         "Is Best": c.is_best,
     }
+    if book is not None:
+        bio = book.of(c)
+        info["Kills"], info["Children"] = bio["kills"], bio["children"]
     for gene, value in c.genes.items():
         info[f"Gene: {gene}"] = round(value, 2)
     return info
