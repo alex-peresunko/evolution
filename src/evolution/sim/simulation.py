@@ -12,6 +12,7 @@ from ..config import (
     HOF_SCORE_HALF_LIFE,
     MATE_REFUSE_THRESHOLD,
     SCORE_SAMPLE_INTERVAL,
+    THINK_INTERVAL,
 )
 from ..species import ALL_SPECIES
 from ..world import creature_table as T
@@ -40,6 +41,7 @@ class Simulation:
         self.stats = Statistics()
         self.listeners = list(listeners)
         self._brains = BatchBrain()
+        self._last_outputs = None   # creature id -> its brain outputs row, from the last thinking
 
     @property
     def tick(self):
@@ -90,26 +92,44 @@ class Simulation:
     def _think_and_act(self):
         world = self.world
         creatures = world.creatures()
-        inputs = world.perceive()
-        outputs = self._brains.forward(creatures, inputs)
+        outputs = self._recall(creatures) if self.tick % THINK_INTERVAL else None
+        inputs = None
+        if outputs is None:
+            inputs = world.perceive()
+            outputs = self._brains.forward(creatures, inputs)
+            if THINK_INTERVAL > 1:
+                self._last_outputs = dict(zip([c.id for c in creatures], outputs))
         world.leave_scent(np.maximum(0.0, outputs[:, OUT.mark]) if len(outputs) else ())
         if len(outputs):
             table = world.table
-            calls = np.maximum(0.0, outputs[:, CALL_OUTPUTS])
-            if table.holds(creatures):     # World.perceive arranged it
-                table.fl[:, T.CALLS] = calls
-                table.fl[:, T.SIGNAL] = calls.sum(axis=1)
-                table.fl[:, T.MEMORY] = outputs[:, OUT.memory]
-                table.brain_io = (inputs, outputs)
-            else:
-                memories = outputs[:, OUT.memory].tolist()
-                for c, call, mem, x, y in zip(creatures, calls, memories, inputs, outputs):
-                    c.calls, c.signal, c.memory = call, float(call.sum()), mem
-                    c._t.brain_io, c._brain_io = None, (x, y)
+            # A recalled tick keeps the calls, memory and brain_io of the last thinking tick.
+            if inputs is not None:
+                calls = np.maximum(0.0, outputs[:, CALL_OUTPUTS])
+                if table.holds(creatures):     # World.perceive arranged it
+                    table.fl[:, T.CALLS] = calls
+                    table.fl[:, T.SIGNAL] = calls.sum(axis=1)
+                    table.fl[:, T.MEMORY] = outputs[:, OUT.memory]
+                    table.brain_io = (inputs, outputs)
+                else:
+                    memories = outputs[:, OUT.memory].tolist()
+                    for c, call, mem, x, y in zip(creatures, calls, memories, inputs, outputs):
+                        c.calls, c.signal, c.memory = call, float(call.sum()), mem
+                        c._t.brain_io, c._brain_io = None, (x, y)
             if self.compiled_act and act_kernel.supported(world):
                 act_kernel.act_all(world, creatures, outputs)
                 return
         self._act_in_python(creatures, outputs)
+
+    def _recall(self, creatures):
+        """Each creature's outputs from the last thinking tick, as one matrix; None when one of
+        them has none (the tick must think)."""
+        last = self._last_outputs
+        if not creatures or last is None:
+            return None
+        rows = [last.get(c.id) for c in creatures]
+        if any(row is None for row in rows):
+            return None
+        return np.array(rows)
 
     def _act_in_python(self, creatures, outputs):
         """The act loop: the mate-seeking drive and Creature.act for each creature in turn. The

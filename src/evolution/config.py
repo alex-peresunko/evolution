@@ -394,3 +394,6 @@ LINEAGE_COLORS = ((230, 25, 75), (60, 180, 75), (255, 225, 25), (0, 130, 200),
 LINEAGE_OTHER_COLOR = (110, 110, 110)
 LINEAGE_DISC_ALPHA = 110
 assert len(LINEAGE_COLORS) == LINEAGE_SLOTS
+
+# --- Thinking ---
+THINK_INTERVAL = 2              # ticks between brain updates; creatures repeat their outputs between

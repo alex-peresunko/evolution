@@ -92,6 +92,11 @@ Code loops over `ALL_SPECIES` or keys dicts by `Species` instead of branching on
 11. mark best
 12. breed
 
+Brains think every `THINK_INTERVAL` ticks (and on the first tick). In between, phase 5 skips
+perception and the brains and every creature repeats its last outputs (`Simulation._recall`);
+a creature with no remembered outputs (a newborn, an immigrant) makes the whole tick think.
+Perception fields, calls, memory and the brain panel then still show the last thinking tick.
+
 The simulation does no I/O itself. It notifies `SimulationListener`s (`sim/events.py`: `creature_retired`, `record_set`, `deaths_processed`, `creatures_born`, `extinction`). The app layer subscribes:
 - `persistence.autosave.HallOfFameAutosaver` writes brain files;
 - `app.console.ExtinctionReporter` prints extinctions;
