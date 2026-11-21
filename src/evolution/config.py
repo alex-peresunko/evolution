@@ -376,7 +376,7 @@ TICKER_FONT_SIZE = 17
 
 # --- Names and biographies (game.py) ---
 BIO_NOTABLE_KILLS = 3        # a creature dying with this many kills gets an obituary
-BIO_NOTABLE_CHILDREN = 8     # ... or with this many children
+BIO_NOTABLE_CHILDREN = 15    # ... or with this many children
 
 # --- Behaviour labels (game.py, V toggles labels on every creature) ---
 BEHAVIOR_FAST = 0.6          # share of max speed that counts as running (chasing, fleeing)
