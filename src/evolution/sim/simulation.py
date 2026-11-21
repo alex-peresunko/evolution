@@ -40,6 +40,8 @@ class Simulation:
         self.stats = Statistics()
         self.listeners = list(listeners)
         self._brains = BatchBrain()
+        self.curriculum = None      # a sim.curriculum.Curriculum, attached by app.bootstrap
+        self.food_factor = 1.0      # food respawn rate and cap multiplier (the curriculum's)
 
     @property
     def tick(self):
@@ -69,8 +71,8 @@ class Simulation:
         world = self.world
         world.age_food()
         world.drift_food_patches()
-        room = math.ceil(food_cap(world.season) - len(world.food))
-        for _ in range(min(stochastic_round(FOOD_RESPAWN_RATE), room)):
+        room = math.ceil(food_cap(world.season) * self.food_factor - len(world.food))
+        for _ in range(min(stochastic_round(FOOD_RESPAWN_RATE * self.food_factor), room)):
             world.food.append(world.spawn_food())
 
     def _update_carcasses(self):

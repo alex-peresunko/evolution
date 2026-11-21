@@ -394,3 +394,18 @@ LINEAGE_COLORS = ((230, 25, 75), (60, 180, 75), (255, 225, 25), (0, 130, 200),
 LINEAGE_OTHER_COLOR = (110, 110, 110)
 LINEAGE_DISC_ALPHA = 110
 assert len(LINEAGE_COLORS) == LINEAGE_SLOTS
+
+# --- Curriculum (app.bootstrap attaches it; sim.curriculum.Curriculum) ---
+CURRICULUM_ENABLED = True
+CURRICULUM_FRESH_DIFFICULTY = 0.0   # start of a run whose brains are not all from files
+CURRICULUM_TARGET_AGE = 1000        # ticks; mean age at death that earns a harder world
+CURRICULUM_EASE_BELOW = 0.8         # ... and below this share of it the world gets easier
+CURRICULUM_INTERVAL = 500           # ticks between difficulty adjustments
+CURRICULUM_STEP = 0.05
+CURRICULUM_MIN_DEATHS = 20          # deaths per species before the first adjustment
+CURRICULUM_AGE_SMOOTHING = 0.02     # weight of each death in the moving average
+# Factors at difficulty 0; difficulty 1 is the normal rules (factor 1).
+CURRICULUM_EASY_FOOD = 2.0
+CURRICULUM_EASY_UPKEEP = 0.5
+CURRICULUM_EASY_THIRST = 0.25
+CURRICULUM_EASY_IMPACT = 0.25

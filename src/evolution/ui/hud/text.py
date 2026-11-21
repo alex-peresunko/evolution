@@ -22,7 +22,9 @@ def stats_lines(sim, view, fps):
         f"Lineages: H {stats[HERBIVORE].lineages}  C {stats[CARNIVORE].lineages}",
         f"Food: {len(world.food)}   Carcasses: {len(world.carcasses)}",
         time_of_day(world.light),
-        f"Season: {season_name(world.tick)} (food cap {food_cap(world.season):.0f})",
+        f"Season: {season_name(world.tick)} "
+        f"(food cap {food_cap(world.season) * sim.food_factor:.0f})",
+        f"Difficulty: {sim.curriculum.difficulty:.2f}" if sim.curriculum else "Difficulty: off",
         f"Top Herbivore Score: {max([c.score for c in world.herbivores] + [0]):.2f}",
         f"Top Carnivore Score: {max([c.score for c in world.carnivores] + [0]):.2f}",
         f"Longest H: {stats[HERBIVORE].max_age} ticks",

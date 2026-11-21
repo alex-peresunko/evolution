@@ -267,3 +267,11 @@ def test_generation_is_the_deepest_birth():
     children = [c for c in sim.world.herbivores if c not in (a, b)]
     assert children and all(c.generation == 10 for c in children)
     assert sim.generation == 10
+
+
+def test_food_factor_scales_the_respawn(monkeypatch):
+    monkeypatch.setattr(simulation_module, "FOOD_RESPAWN_RATE", 3)
+    sim = _make_sim(n_food=0)
+    sim.food_factor = 2.0
+    sim._update_food()
+    assert len(sim.world.food) == 6
