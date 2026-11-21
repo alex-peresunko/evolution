@@ -8,9 +8,11 @@ import pygame
 import pygame.gfxdraw
 
 from ... import config
+from ...sim.behavior import behavior
 from ...world.terrain import Tree
 from .sprite_cache import SpriteCache
 from .style import (
+    BEHAVIOR_COLORS,
     BG_CACHE_MARGIN,
     CALL_COLORS,
     CARCASS_FADE_BELOW,
@@ -42,6 +44,8 @@ class WorldRenderer:
         self._phase = {}        # creature id -> walk animation phase
         self._night = None
         self._bg_cache = None   # (zoom, world rect, scaled background of that rect)
+        self._label_font = None
+        self._labels = {}       # behaviour -> rendered text
 
     def _draw_background(self, screen, cam_x, cam_y, zoom):
         """Blit the background under the camera. When zoomed, a scaled copy of the view
@@ -205,6 +209,8 @@ class WorldRenderer:
                 self._draw_selection(screen, c, x, y, angle, z)
             elif c.is_best:
                 self._draw_whiskers(screen, c, x, y, angle, z)
+            if view.show_labels or c is view.selected:
+                self._draw_label(screen, c, x, y, z)
 
         if self.frame % 600 == 0:
             alive = {c.id for c in creatures}
@@ -302,3 +308,15 @@ class WorldRenderer:
         for k in range(dashes):
             a0 = self.frame * 0.04 + k * 2 * math.pi / dashes
             pygame.draw.arc(screen, (255, 255, 255), rect, a0, a0 + 0.35, 2)
+
+    def _draw_label(self, screen, c, x, y, z):
+        """The creature's behaviour, centred above its selection ring."""
+        doing = behavior(c)
+        text = self._labels.get(doing)
+        if text is None:
+            if self._label_font is None:
+                self._label_font = pygame.font.Font(None, config.BEHAVIOR_FONT_SIZE)
+            text = self._labels[doing] = self._label_font.render(
+                doing, True, BEHAVIOR_COLORS.get(doing, config.COLOR_TEXT))
+        top = y - (c.size * 1.6 + 7) * z - text.get_height() - 2
+        screen.blit(text, (x - text.get_width() / 2, top))

@@ -377,3 +377,10 @@ TICKER_FONT_SIZE = 17
 # --- Names and biographies (game.py) ---
 BIO_NOTABLE_KILLS = 3        # a creature dying with this many kills gets an obituary
 BIO_NOTABLE_CHILDREN = 8     # ... or with this many children
+
+# --- Behaviour labels (game.py, V toggles labels on every creature) ---
+BEHAVIOR_FAST = 0.6          # share of max speed that counts as running (chasing, fleeing)
+BEHAVIOR_REST_SPEED = 0.1    # share of max speed below which a creature is resting
+BEHAVIOR_FLEE_SMELL = 0.6    # predator smell strength at which a running herbivore is fleeing
+BEHAVIOR_THIRSTY = 0.6       # thirst input at which a creature heading for sensed water seeks it
+BEHAVIOR_FONT_SIZE = 16

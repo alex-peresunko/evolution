@@ -1,5 +1,6 @@
 """The HUD's text: world statistics and the selected creature's details."""
 from ... import config
+from ...sim.behavior import behavior
 from ...sim.names import founder_name
 from ...species import CARNIVORE, HERBIVORE
 from ...world.environment import food_cap, season_name
@@ -37,6 +38,7 @@ def creature_info(c, book=None):
     info = {
         "ID": c.id,
         "Type": c.species.title,
+        "Doing": behavior(c),
         "Status": status,
         "Health": int(c.health),
         "Stamina": f"{int(c.stamina)}/{int(c.max_stamina)}" + (" winded" if c.winded else ""),
