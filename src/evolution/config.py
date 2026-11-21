@@ -384,3 +384,13 @@ BEHAVIOR_REST_SPEED = 0.1    # share of max speed below which a creature is rest
 BEHAVIOR_FLEE_SMELL = 0.6    # predator smell strength at which a running herbivore is fleeing
 BEHAVIOR_THIRSTY = 0.6       # thirst input at which a creature heading for sensed water seeks it
 BEHAVIOR_FONT_SIZE = 16
+
+# --- Lineage colours (game.py, C toggles) ---
+LINEAGE_SLOTS = 8                # largest lineages per species that get a colour
+LINEAGE_SAMPLE_INTERVAL = 50     # ticks between lineage samples
+LINEAGE_HISTORY = 400            # samples kept for the lineage chart
+LINEAGE_COLORS = ((230, 25, 75), (60, 180, 75), (255, 225, 25), (0, 130, 200),
+                  (245, 130, 48), (145, 30, 180), (70, 240, 240), (240, 50, 230))
+LINEAGE_OTHER_COLOR = (110, 110, 110)
+LINEAGE_DISC_ALPHA = 110
+assert len(LINEAGE_COLORS) == LINEAGE_SLOTS

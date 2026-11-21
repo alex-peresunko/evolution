@@ -96,7 +96,8 @@ The simulation does no I/O itself. It notifies `SimulationListener`s (`sim/event
 - `persistence.autosave.HallOfFameAutosaver` writes brain files;
 - `app.console.ExtinctionReporter` prints extinctions;
 - `sim.chronicle.Chronicle` collects notable events for game.py's ticker (`ui/hud/ticker.py`);
-- `sim.biography.BiographyBook` counts kills and children for game.py's selected-creature panel and posts obituaries of notable creatures to the chronicle.
+- `sim.biography.BiographyBook` counts kills and children for game.py's selected-creature panel and posts obituaries of notable creatures to the chronicle;
+- `sim.lineages.LineageTracker` samples lineage shares for game.py's lineage colours.
 
 `app/bootstrap.start_simulation(source, geometry=..., listeners=...)` is the one startup path: it loads populations, builds the world and restores saved progress.
 
@@ -244,7 +245,7 @@ Each file also stores that species' chart `history` (score and longevity, capped
 
 ## game.py controls
 
-Space pause · +/- simulation speed (1/8–32 ticks per frame; below 1 a tick runs every few frames) · S save brains · L load brains · Enter toggle FPS cap · [ / ] raise/lower the opacity of the HUD panels and charts (`ViewState.hud_alpha`, from `HUD_ALPHA`, in `HUD_ALPHA_STEPS` steps between `HUD_ALPHA_MIN` and 255) · , / . shrink/grow the score charts · D toggle drawing · T toggle the scent-trail overlay (`WorldRenderer._draw_scent`) · E toggle the event ticker (`sim.chronicle.Chronicle`: pack and herd kills, records, extinctions, lineages; click an entry to jump to it) · V toggle behaviour labels over every creature (`sim.behavior.behavior`; the selected creature always shows its label) · G toggle the gene-drift chart (species mean genes ÷ defaults, for the selected creature's species) · N toggle the brain panel of the selected creature (node activations, strongest weight×activation connections, top input drivers, output history) · B background mode + island workers · mouse wheel zoom (`ZOOM_STEP` per notch, up to `ZOOM_MAX`, around the cursor) · left-click: spawn food / select creature (the camera follows it; when it dies, it jumps to the best of that species; a minimap click stops following) · minimap drag to pan.
+Space pause · +/- simulation speed (1/8–32 ticks per frame; below 1 a tick runs every few frames) · S save brains · L load brains · Enter toggle FPS cap · [ / ] raise/lower the opacity of the HUD panels and charts (`ViewState.hud_alpha`, from `HUD_ALPHA`, in `HUD_ALPHA_STEPS` steps between `HUD_ALPHA_MIN` and 255) · , / . shrink/grow the score charts · D toggle drawing · T toggle the scent-trail overlay (`WorldRenderer._draw_scent`) · E toggle the event ticker (`sim.chronicle.Chronicle`: pack and herd kills, records, extinctions, lineages; click an entry to jump to it) · V toggle behaviour labels over every creature (`sim.behavior.behavior`; the selected creature always shows its label) · C toggle lineage colours (`sim.lineages.LineageTracker`: discs under the `LINEAGE_SLOTS` largest lineages of each species, and the gene-drift chart becomes their population shares over time) · G toggle the gene-drift chart (species mean genes ÷ defaults, for the selected creature's species) · N toggle the brain panel of the selected creature (node activations, strongest weight×activation connections, top input drivers, output history) · B background mode + island workers · mouse wheel zoom (`ZOOM_STEP` per notch, up to `ZOOM_MAX`, around the cursor) · left-click: spawn food / select creature (the camera follows it; when it dies, it jumps to the best of that species; a minimap click stops following) · minimap drag to pan.
 
 ## Metrics
 

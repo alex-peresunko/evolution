@@ -75,3 +75,39 @@ def draw_gene_chart(screen, rect, species, gene_history, scale):
             points = [(left + i / (len(ratios) - 1) * width, to_y(r))
                       for i, r in enumerate(ratios)]
             pygame.draw.lines(screen, color, False, points, max(1, round(scale)))
+
+
+def draw_lineage_chart(screen, rect, species, tracker, scale):
+    """Stacked shares of the species' largest lineages over time, other lineages on top."""
+    chart_font = font(round(config.CHART_FONT_SIZE * scale))
+    line_h = chart_font.get_linesize()
+    pad = round(4 * scale)
+    draw_panel(screen, rect)
+    screen.blit(chart_font.render(f"Lineages - {species.plural} (share)", True,
+                                  config.COLOR_TEXT), (rect.x + pad, rect.y + pad))
+    history = list(tracker.history[species])
+    latest = history[-1] if history else ()
+    legend_font = font(round(config.CHART_FONT_SIZE * scale * 0.8))
+    legend_h = legend_font.get_linesize()
+    x, y = rect.x + pad, rect.y + pad + line_h
+    for lineage, slot in sorted(tracker.slots[species].items(), key=lambda item: item[1]):
+        share = latest[slot] if latest else 0.0
+        label = legend_font.render(f"#{lineage} {share:.0%}", True, config.LINEAGE_COLORS[slot])
+        if x + label.get_width() > rect.right - pad:
+            x, y = rect.x + pad, y + legend_h
+        screen.blit(label, (x, y))
+        x += label.get_width() + pad * 3
+    top, bottom = y + legend_h + pad, rect.bottom - pad
+    left, width = rect.x + pad, rect.width - pad * 2
+    if len(history) < 2 or bottom <= top:
+        return
+    xs = [left + i / (len(history) - 1) * width for i in range(len(history))]
+    colors = [*config.LINEAGE_COLORS, config.LINEAGE_OTHER_COLOR]
+    below = [0.0] * len(history)
+    for band, color in enumerate(colors):
+        above = [b + sample[band] for b, sample in zip(below, history)]
+        if any(a > b for a, b in zip(above, below)):
+            upper = [(px, bottom - a * (bottom - top)) for px, a in zip(xs, above)]
+            lower = [(px, bottom - b * (bottom - top)) for px, b in zip(xs, below)]
+            pygame.draw.polygon(screen, color, upper + lower[::-1])
+        below = above

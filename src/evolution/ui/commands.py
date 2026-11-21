@@ -132,6 +132,10 @@ def toggle_labels(app):
     app.view.show_labels = not app.view.show_labels
 
 
+def toggle_lineages(app):
+    app.view.color_lineages = not app.view.color_lineages
+
+
 def toggle_drawing(app):
     app.view.drawing_enabled = not app.view.drawing_enabled
     print(f"Drawing {'Enabled' if app.view.drawing_enabled else 'Disabled'}")
@@ -166,6 +170,7 @@ KEY_COMMANDS = {
     pygame.K_t: toggle_scent,
     pygame.K_e: toggle_events,
     pygame.K_v: toggle_labels,
+    pygame.K_c: toggle_lineages,
     pygame.K_b: toggle_background_mode,
 }
 

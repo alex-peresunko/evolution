@@ -64,3 +64,11 @@ def test_clicking_a_ticker_row_selects_the_living_subject_or_centres():
     expected = ViewState()
     expected.center_on(123, 45)
     assert (view.cam_x, view.cam_y) == (expected.cam_x, expected.cam_y)
+
+
+def test_c_toggles_lineage_colouring():
+    app = SimpleNamespace(view=ViewState())
+    commands.KEY_COMMANDS[pygame.K_c](app)
+    assert app.view.color_lineages is True
+    commands.KEY_COMMANDS[pygame.K_c](app)
+    assert app.view.color_lineages is False
