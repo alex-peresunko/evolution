@@ -74,3 +74,20 @@ LAKE_SAND = (98, 86, 60)
 LAKE_BED = (84, 86, 62)       # the bottom, seen through the shallows
 LAKE_SHALLOW = (40, 98, 100)
 LAKE_DEEP = (13, 40, 68)
+
+BEHAVIOR_COLORS = {
+    "stunned": (255, 255, 120),
+    "eating": (150, 230, 120),
+    "fleeing": (120, 200, 255),
+    "swimming": (90, 170, 255),
+    "chasing": (255, 90, 70),
+    "stalking": (255, 160, 90),
+    "tracking": (255, 190, 130),
+    "scavenging": (200, 150, 110),
+    "seeking water": (110, 200, 255),
+    "courting": (255, 140, 220),
+    "foraging": (170, 240, 140),
+    "calling": (240, 240, 140),
+    "resting": (170, 170, 170),
+    "wandering": (210, 210, 210),
+}

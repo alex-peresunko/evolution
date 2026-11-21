@@ -359,3 +359,10 @@ COLOR_HUE_RANGE = 100        # degrees of hue shift across the color gene's rang
 NIGHT_MAX_ALPHA = 150
 SIGNAL_RENDER_THRESHOLD = 0.6
 COLOR_HIT = (255, 40, 30)
+
+# --- Behaviour labels (game.py, V toggles labels on every creature) ---
+BEHAVIOR_FAST = 0.6          # share of max speed that counts as running (chasing, fleeing)
+BEHAVIOR_REST_SPEED = 0.1    # share of max speed below which a creature is resting
+BEHAVIOR_FLEE_SMELL = 0.6    # predator smell strength at which a running herbivore is fleeing
+BEHAVIOR_THIRSTY = 0.6       # thirst input at which a creature heading for sensed water seeks it
+BEHAVIOR_FONT_SIZE = 16
