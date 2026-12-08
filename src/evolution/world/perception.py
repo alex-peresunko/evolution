@@ -37,6 +37,7 @@ from ..config import (
 )
 from ..species import ALL_SPECIES
 from . import creature_table as T
+from . import libm
 from .food import carcass_columns
 
 _PI = math.pi
@@ -346,14 +347,14 @@ def _kernel(obs, whisker_angles, herbs, carns, herb_calls, carn_calls, carcasses
         sight = obs[i, _SIGHT_D]
         sight_angle = obs[i, _SIGHT_A]
         half_angle = sight_angle / 2
-        cos_half = math.cos(half_angle)
+        cos_half = libm.cos(half_angle)
         eye = sight * light_factor
         eye_out[i] = eye
         own_id = obs[i, _ID]
         size = obs[i, _SIZE]
         predator = obs[i, _PREDATOR] != 0.0
-        cos_a = math.cos(angle)
-        sin_a = math.sin(angle)
+        cos_a = libm.cos(angle)
+        sin_a = libm.sin(angle)
         if predator:
             kin, other, kin_max_size, other_max_size = carns, herbs, carn_max_size, herb_max_size
             kin_calls, other_calls = carn_calls, herb_calls
@@ -364,7 +365,7 @@ def _kernel(obs, whisker_angles, herbs, carns, herb_calls, carn_calls, carcasses
         # --- obstacle whiskers: the world edge or the first rect, capped at the sight
         for k in range(n_w):
             a = angle + whisker_angles[i, k]
-            c, s = math.cos(a), math.sin(a)
+            c, s = libm.cos(a), libm.sin(a)
             cos_w[k], sin_w[k] = c, s
             if c > 0.0:
                 tx = (world_w - x) / c
@@ -493,8 +494,8 @@ def _kernel(obs, whisker_angles, herbs, carns, herb_calls, carn_calls, carcasses
             target_dist[i], target_found[i] = seen_dist, seen >= 0
             if seen >= 0:
                 ratio = other[seen, _T_SPEED_RATIO]
-                out[i, columns[_C_PREY_VX]] = math.cos(other[seen, _T_ANGLE]) * ratio
-                out[i, columns[_C_PREY_VY]] = math.sin(other[seen, _T_ANGLE]) * ratio
+                out[i, columns[_C_PREY_VX]] = libm.cos(other[seen, _T_ANGLE]) * ratio
+                out[i, columns[_C_PREY_VY]] = libm.sin(other[seen, _T_ANGLE]) * ratio
             out[i, columns[_C_CARCASS_DIST]] = 1.0
             # carcasses: sight, smell and target whiskers
             seen, smelled, smell, _, _, _, _ = _scan(
@@ -578,7 +579,7 @@ def _kernel(obs, whisker_angles, herbs, carns, herb_calls, carn_calls, carcasses
                 theta = math.atan2(dy, dx)
                 ripple = 0.0
                 for h in range(lake_waves.shape[1]):
-                    ripple = ripple + lake_waves[lk, h, 1] * math.cos(
+                    ripple = ripple + lake_waves[lk, h, 1] * libm.cos(
                         lake_waves[lk, h, 0] * theta + lake_waves[lk, h, 2])
                 gap = d - lake_shape[lk, 2] * (1 + ripple)
                 if gap < best_gap:

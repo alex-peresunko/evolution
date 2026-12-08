@@ -14,6 +14,7 @@ from ..config import (
     RESTITUTION,
 )
 from . import creature_table as T
+from . import libm
 from .creature_table import CreatureTable
 from .food import carcass_columns
 
@@ -142,8 +143,8 @@ def _separate(fl, it, col, k, tick, cxy, cr, world_w, world_h, pygame, rects, ce
         v = np.empty((n, 2))
         for m in range(n):
             speed, angle = fl[live[m], col[_SPEED]], fl[live[m], col[_ANGLE]]
-            v[m, 0] = math.cos(angle) * speed + knock[m, 0]
-            v[m, 1] = math.sin(angle) * speed + knock[m, 1]
+            v[m, 0] = libm.cos(angle) * speed + knock[m, 0]
+            v[m, 1] = libm.sin(angle) * speed + knock[m, 1]
         dv = np.zeros((n, 2))
         # Sums run over the pairs' first bodies, then over their second ones.
         for e in range(pairs):

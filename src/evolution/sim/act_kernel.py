@@ -12,7 +12,7 @@ in one has to change in the other. What keeps them identical:
   members by insertion), with the cells as of the last reindex;
 - floats are computed with the same operations in the same order, using Python's float % and
   //; `**` goes through math.pow with a runtime exponent, because Numba would turn x ** 2 into
-  x * x and x ** 0.5 into sqrt, which CPython does not;
+  x * x and x ** 0.5 into sqrt, which CPython does not; sin and cos come from world.libm;
 - where Python can leave an int in a field (stamina, fat, score) an is-int flag follows it;
 - random.random() comes from Numba's generator, which is the same Mersenne Twister: it is loaded
   with Python's state before the call and the state is handed back after;
@@ -36,6 +36,7 @@ from ..species import ALL_SPECIES
 from ..world import creature as creature_module
 from ..world import creature_table as T
 from ..world import food as food_module
+from ..world import libm
 from . import breeding
 
 _JIT = {"cache": True, "error_model": "numpy"}
@@ -208,7 +209,7 @@ def _grid(xs, ys, member, cell, cols, rows):
 def _shore(lakes, waves, lk, theta):
     ripple = 0.0
     for h in range(waves.shape[1]):
-        ripple = ripple + waves[lk, h, 1] * math.cos(waves[lk, h, 0] * theta + waves[lk, h, 2])
+        ripple = ripple + waves[lk, h, 1] * libm.cos(waves[lk, h, 0] * theta + waves[lk, h, 2])
     return lakes[lk, 2] * (1 + ripple)
 
 
@@ -576,8 +577,8 @@ def _act_all(rows, out_cols, fl, it, genes, gene_span, gene_count, n_acting,
         else:
             fl[i, STAMINA] = 0.0
             it[i, STAMINA_INT] = 1
-        step_x = math.cos(fl[i, ANGLE]) * speed
-        step_y = math.sin(fl[i, ANGLE]) * speed
+        step_x = libm.cos(fl[i, ANGLE]) * speed
+        step_y = libm.sin(fl[i, ANGLE]) * speed
         fl[i, X] += step_x
         fl[i, Y] += step_y
         size = fl[i, SIZE]
@@ -830,8 +831,8 @@ def _act_all(rows, out_cols, fl, it, genes, gene_span, gene_count, n_acting,
             o = at if use_all else t_obs[at]
             if _hits_rect(rects[o], x, y, size, pygame):
                 fl[i, HEALTH] -= k[K_LOST_ON_HIT]
-                fl[i, X] -= math.cos(fl[i, ANGLE]) * fl[i, SPEED] * 3
-                fl[i, Y] -= math.sin(fl[i, ANGLE]) * fl[i, SPEED] * 3
+                fl[i, X] -= libm.cos(fl[i, ANGLE]) * fl[i, SPEED] * 3
+                fl[i, Y] -= libm.sin(fl[i, ANGLE]) * fl[i, SPEED] * 3
                 break
 
         # --- Creature._reward_pursuit
